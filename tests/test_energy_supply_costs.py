@@ -269,11 +269,10 @@ async def test_measured_and_contracted_settlement_sensors(
             costs[field] = {unit: None}
         elif mode == "zero":
             costs[field] = {unit: 0}
+        elif mode == "negative-compensation" and field == "production_measured_costs_tax_excluded":
+            costs[field] = {unit: -value}
         else:
-            if mode == "negative-compensation" and field == "production_measured_costs_tax_excluded":
-                costs[field] = {unit: -value}
-            else:
-                costs[field] = {unit: value}
+            costs[field] = {unit: value}
 
     aioclient_mock.get(ENERGY_SUPPLY_COSTS_URL, json={"data": payload})
     mock_api(aioclient_mock, connections, NOW)
