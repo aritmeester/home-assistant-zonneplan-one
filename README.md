@@ -81,6 +81,15 @@ _Some generic/summary sensors_
 
    The flex costs are the result of the dynamic control of that asset, in the sign of the API, like the "Netverdiensten" in the app: earnings are negative.
 
+   - Measured electricity delivery today `kWh` _(default disabled)_
+   - Measured electricity production today `kWh` _(default disabled)_
+   - Contracted electricity delivery today `kWh` _(default disabled)_
+   - Contracted electricity production today `kWh` _(default disabled)_
+   - Measured electricity delivery costs today (excl. tax) `€` _(default disabled)_
+   - Measured electricity production compensation today (excl. tax) `€` _(default disabled)_
+
+   The measured volumes reflect the physical grid exchange reported by Zonneplan; the contracted volumes are the corresponding settlement volumes. They may differ for battery owners. Measured costs exclude tax and production compensation uses the same sign convention as the existing net production cost sensors. Missing values are shown as unknown. These six sensors provide running daily values only; historical settlement statistics are unchanged.
+
 
 - Net values _(available when there is a Zonneplan Battery)_
 

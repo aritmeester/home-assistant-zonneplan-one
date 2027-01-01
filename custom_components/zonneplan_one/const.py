@@ -1448,6 +1448,56 @@ SENSOR_TYPES: dict[
         ),
     },
     ENERGY_SUPPLY_COSTS: {
+        # Measured and contracted volumes may differ for installations with a battery.
+        # These running daily values are not final; do not generate long-term statistics.
+        "delivery_measured_volume_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.delivery_measured_volume.wh",
+            name="Measured electricity delivery today",
+            translation_key="delivery_measured_volume_today",
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+            device_class=SensorDeviceClass.ENERGY,
+            value_factor=0.001,
+        ),
+        "production_measured_volume_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.production_measured_volume.wh",
+            name="Measured electricity production today",
+            translation_key="production_measured_volume_today",
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+            device_class=SensorDeviceClass.ENERGY,
+            value_factor=0.001,
+        ),
+        "contracted_delivery_volume_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.contracted_delivery_volume.wh",
+            name="Contracted electricity delivery today",
+            translation_key="contracted_delivery_volume_today",
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+            device_class=SensorDeviceClass.ENERGY,
+            value_factor=0.001,
+        ),
+        "contracted_production_volume_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.contracted_production_volume.wh",
+            name="Contracted electricity production today",
+            translation_key="contracted_production_volume_today",
+            native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+            device_class=SensorDeviceClass.ENERGY,
+            value_factor=0.001,
+        ),
+        "delivery_measured_costs_excl_tax_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.delivery_measured_costs_tax_excluded.amount",
+            name="Measured electricity delivery costs today (excl. tax)",
+            translation_key="delivery_measured_costs_excl_tax_today",
+            native_unit_of_measurement="EUR",
+            device_class=SensorDeviceClass.MONETARY,
+            value_factor=0.0000001,
+        ),
+        "production_measured_costs_excl_tax_today": ZonneplanSensorEntityDescription(
+            key="usage_costs.electricity_costs.production_measured_costs_tax_excluded.amount",
+            name="Measured electricity production compensation today (excl. tax)",
+            translation_key="production_measured_costs_excl_tax_today",
+            native_unit_of_measurement="EUR",
+            device_class=SensorDeviceClass.MONETARY,
+            value_factor=-0.0000001,
+        ),
         # `usage_costs.electricity_costs` holds the contracted (battery filtered) costs,
         # matching the daily figure the Zonneplan app shows. Production costs come back
         # negative (revenue); they are flipped to match the month/year sensors and statistics.

@@ -231,6 +231,86 @@ async def test_sensors_show_the_running_costs_of_today(hass: HomeAssistant, setu
 
 
 @pytest.mark.usefixtures("entity_registry_enabled_by_default")
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        pytest.param("values", (13.361, 8.599, 3.793, 0.024, 1.2345678, 0.2345678), id="distinct-measured-and-contracted"),
+        pytest.param("zero", (0, 0, 0, 0, 0, 0), id="zero"),
+        pytest.param("missing", (None, None, None, None, None, None), id="missing"),
+        pytest.param("null", (None, None, None, None, None, None), id="null-field"),
+        pytest.param("null-value", (None, None, None, None, None, None), id="null-value"),
+        pytest.param("negative-compensation", (13.361, 8.599, 3.793, 0.024, 1.2345678, -0.2345678), id="negative-compensation"),
+    ],
+)
+async def test_measured_and_contracted_settlement_sensors(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    config_entry: MockConfigEntry,
+    connections: dict[str, dict[str, Any]],
+    mode: str,
+    expected: tuple[float | None, ...],
+) -> None:
+    payload = energy_supply_costs()
+    costs = payload["usage_costs"]["electricity_costs"]
+    fields = (
+        ("delivery_measured_volume", "wh", 13361, "delivery_measured_volume_today"),
+        ("production_measured_volume", "wh", 8599, "production_measured_volume_today"),
+        ("contracted_delivery_volume", "wh", 3793, "contracted_delivery_volume_today"),
+        ("contracted_production_volume", "wh", 24, "contracted_production_volume_today"),
+        ("delivery_measured_costs_tax_excluded", "amount", 12345678, "delivery_measured_costs_excl_tax_today"),
+        ("production_measured_costs_tax_excluded", "amount", -2345678, "production_measured_costs_excl_tax_today"),
+    )
+    for field, unit, value, _ in fields:
+        if mode == "missing":
+            costs.pop(field, None)
+        elif mode == "null":
+            costs[field] = None
+        elif mode == "null-value":
+            costs[field] = {unit: None}
+        elif mode == "zero":
+            costs[field] = {unit: 0}
+        elif mode == "negative-compensation" and field == "production_measured_costs_tax_excluded":
+            costs[field] = {unit: -value}
+        else:
+            costs[field] = {unit: value}
+
+    aioclient_mock.get(ENERGY_SUPPLY_COSTS_URL, json={"data": payload})
+    mock_api(aioclient_mock, connections, NOW)
+    config_entry.add_to_hass(hass)
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    await refresh_coordinators(hass, config_entry)
+
+    for (_, unit, _, key), value in zip(fields, expected, strict=True):
+        state = hass.states.get(entity_id_for(hass, "sensor", f"{ADDRESS_UUID}_{key}"))
+        assert state is not None
+        if value is None:
+            assert state.state == "unknown"
+        else:
+            assert float(state.state) == pytest.approx(value)
+        assert state.attributes["unit_of_measurement"] == ("kWh" if unit == "wh" else "EUR")
+        assert "state_class" not in state.attributes
+
+
+@pytest.mark.usefixtures("setup_integration")
+async def test_measured_and_contracted_settlement_sensors_disabled_by_default(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    for key in (
+        "delivery_measured_volume_today",
+        "production_measured_volume_today",
+        "contracted_delivery_volume_today",
+        "contracted_production_volume_today",
+        "delivery_measured_costs_excl_tax_today",
+        "production_measured_costs_excl_tax_today",
+    ):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{ADDRESS_UUID}_{key}")
+        assert entity_id is not None
+        entry = registry.async_get(entity_id)
+        assert entry is not None
+        assert entry.disabled_by == er.RegistryEntryDisabler.INTEGRATION
+
+
+@pytest.mark.usefixtures("entity_registry_enabled_by_default")
 async def test_flex_costs_sensors_only_exist_for_the_assets_of_the_connection(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,

@@ -43,6 +43,24 @@
   },
   "entity": {
     "sensor": {
+      "delivery_measured_volume_today": {
+        "name": "Gemeten stroomafname vandaag"
+      },
+      "production_measured_volume_today": {
+        "name": "Gemeten teruglevering vandaag"
+      },
+      "contracted_delivery_volume_today": {
+        "name": "Gecontracteerde stroomafname vandaag"
+      },
+      "contracted_production_volume_today": {
+        "name": "Gecontracteerde teruglevering vandaag"
+      },
+      "delivery_measured_costs_excl_tax_today": {
+        "name": "Gemeten stroomafnamekosten vandaag (excl. btw)"
+      },
+      "production_measured_costs_excl_tax_today": {
+        "name": "Gemeten terugleververgoeding vandaag (excl. btw)"
+      },
       "usage": {
         "name": "Huidig verbruik"
       },

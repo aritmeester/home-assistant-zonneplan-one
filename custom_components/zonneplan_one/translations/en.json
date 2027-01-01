@@ -32,6 +32,24 @@
   },
   "entity": {
     "sensor": {
+      "delivery_measured_volume_today": {
+        "name": "Measured electricity delivery today"
+      },
+      "production_measured_volume_today": {
+        "name": "Measured electricity production today"
+      },
+      "contracted_delivery_volume_today": {
+        "name": "Contracted electricity delivery today"
+      },
+      "contracted_production_volume_today": {
+        "name": "Contracted electricity production today"
+      },
+      "delivery_measured_costs_excl_tax_today": {
+        "name": "Measured electricity delivery costs today (excl. tax)"
+      },
+      "production_measured_costs_excl_tax_today": {
+        "name": "Measured electricity production compensation today (excl. tax)"
+      },
       "current_return_price": {
         "name": "Current return price"
       },
